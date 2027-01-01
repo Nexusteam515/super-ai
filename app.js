@@ -411,6 +411,8 @@ function updateProgressUI() {
 // --- Google Auth State Listener ---
 watchAuth(async (user) => {
   state.user = user;
+  const authBtn = document.getElementById("googleLoginBtn");
+if (authBtn) authBtn.textContent = "Signed in";
   if (user) {
     console.log("Signed in as:", user.displayName);
     const [savedFormulas, savedQuestions, savedProgress] = await Promise.all([
@@ -425,6 +427,8 @@ watchAuth(async (user) => {
 
     updateFormulaDrawer();
     renderQuestionBank();
+    const authBtn = document.getElementById("googleLoginBtn");
+if (authBtn) authBtn.textContent = "Sign in with Google";
     updateProgressUI();
   } else {
     renderQuestionBank();
