@@ -36,8 +36,10 @@ const provider = new GoogleAuthProvider();
 // --- Authentication ---
 export async function loginWithGoogle() {
   try {
+    alert("1. Opening Google sign-in...");
     const result = await signInWithPopup(auth, provider);
     const user = result.user;
+    alert("2. Signed in as: " + user.email);
     await setDoc(
       doc(db, "users", user.uid),
       {
@@ -50,10 +52,11 @@ export async function loginWithGoogle() {
     );
     return user;
   } catch (error) {
-    alert(error.code + ": " + error.message);
+    alert("ERROR: " + error.code + " — " + error.message);
     throw error;
   }
 }
+
 
 
 export function logoutUser() {
