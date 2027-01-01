@@ -5,7 +5,7 @@ import { TUTOR_SYSTEM_PROMPT } from "./system-prompt.js";
 
 // Paste your Gemini API key here for LOCAL testing only.
 // Do NOT commit this key to a public GitHub repo.
-const GEMINI_API_KEY = "AQ.Ab8RN6IdvNjTLCkp08PU8LidSr5TTDMH2JwqybJTOF81RugKCA";
+const GEMINI_API_KEY = "";
 const MODEL = "gemini-3.5-flash-lite";
 
 /**
@@ -16,11 +16,8 @@ const MODEL = "gemini-3.5-flash-lite";
  * @returns {Promise<string>} Raw AI text including the hidden <tutor_meta> block
  */
 export async function askSuperAI(history, course, mod) {
-  if (!GEMINI_API_KEY || GEMINI_API_KEY === "PASTE_YOUR_GEMINI_API_KEY_HERE") {
-    throw new Error("Please paste your Gemini API key inside ai-service.js first.");
-  }
-
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+  
+  const endpoint = "https://superai-proxy.princelekan31.workers.dev";
 
   // Build context tags if a course/module is selected, otherwise use General Tutor Mode
   const contextHeader = course && mod
