@@ -35,20 +35,26 @@ const provider = new GoogleAuthProvider();
 
 // --- Authentication ---
 export async function loginWithGoogle() {
-  const result = await signInWithPopup(auth, provider);
-  const user = result.user;
-  await setDoc(
-    doc(db, "users", user.uid),
-    {
-      name: user.displayName,
-      email: user.email,
-      photoURL: user.photoURL,
-      lastLogin: serverTimestamp()
-    },
-    { merge: true }
-  );
-  return user;
+  try {
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
+    await setDoc(
+      doc(db, "users", user.uid),
+      {
+        name: user.displayName,
+        email: user.email,
+        photoURL: user.photoURL,
+        lastLogin: serverTimestamp()
+      },
+      { merge: true }
+    );
+    return user;
+  } catch (error) {
+    alert(error.code + ": " + error.message);
+    throw error;
+  }
 }
+
 
 export function logoutUser() {
   return signOut(auth);
