@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#c9e9ff" />
+  <title>SuperAI — Engineering Tutor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" />
+
+  <!-- KaTeX for textbook-grade math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <button id="backBtn" class="icon-btn hidden" aria-label="Back to courses">←</button>
+        <div>
+          <h1>SuperAI</h1>
+          <span id="headerSubtitle" class="subtitle">Engineering Tutor</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="formulaDrawerBtn" class="chip-btn hidden">∑ Formulas (<span id="formulaCount">0</span>)</button>   <div id="authArea" style="display:flex; align-items:center; gap:8px;">
+    <button id="googleLoginBtn" style="padding:8px 14px; border:none; border-radius:999px; background:rgba(255,255,255,0.65); backdrop-filter:blur(10px); font-weight:600; font-size:13px; cursor:pointer; color:#1f2937;">
+      Sign in with Google
+    </button>
+    <button id="logoutBtn" style="display:none; padding:6px 12px; border:none; border-radius:999px; background:rgba(255,255,255,0.45); font-weight:600; font-size:12px; cursor:pointer; color:#1f2937;">
+      Sign Out
+    </button>
+  </div>
+    </header>
+
+    <main id="homeView" class="view active">
+      <section class="hero-card">
+        <div class="hero-math" aria-hidden="true">∮ E·dl = −dΦ/dt</div>
+        <h2>Pick a topic. Master it from first principles.</h2>
+        <p>No PDF uploads required. Choose a course for a guided 4-stage lesson or a practice problem.</p>
+      </section>
+
+      <div id="courseList" class="course-list"></div>
+    </main>
+
+    <main id="chatView" class="view">
+      <div class="stage-bar">
+        <div class="stage-step active" data-stage="1">1. Intuition</div>
+        <div class="stage-step" data-stage="2">2. Derivation</div>
+        <div class="stage-step" data-stage="3">3. Example</div>
+        <div class="stage-step" data-stage="4">4. Practice</div>
+      </div>
+
+      <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+
+      <div class="quick-actions">
+        <button type="button" class="quick-chip" data-prompt="Give me a hint for the next step.">💡 Hint</button>
+        <button type="button" class="quick-chip" data-prompt="Explain that a simpler way with an analogy.">🔄 Simpler way</button>
+        <button type="button" class="quick-chip" data-prompt="Skip to the next stage.">⏭ Next stage</button>
+        <button type="button" class="quick-chip" data-prompt="Give me a practice question on this topic.">📝 Practice Q</button>
+      </div>
+
+      <form id="chatForm" class="input-bar">
+        <textarea id="userInput" rows="1" aria-label="Your message" placeholder="Type your step or question..." required></textarea>
+        <button type="submit" id="sendBtn" class="send-btn">Send</button>
+      </form>
+    </main>
+
+    <main id="testsView" class="view">
+      <div class="filter-chips" role="group" aria-label="Filter by course">
+        <button type="button" class="filter-chip selected" data-filter="all">All</button>
+        <button type="button" class="filter-chip" data-filter="circuits">Circuits</button>
+        <button type="button" class="filter-chip" data-filter="em">Electromagnetics</button>
+        <button type="button" class="filter-chip" data-filter="maths">Maths</button>
+      </div>
+      <button type="button" id="mockTestBtn" class="primary-btn">Generate Timed Mock Test</button>
+      <div id="questionBankList">
+        <article class="q-card" data-course="circuits">
+          <div class="q-meta"><span class="difficulty easy">Easy</span><span>Thevenin</span><span>Sample</span></div>
+          <p class="q-text">A 12 V source feeds a 4 Ω and 12 Ω divider. Find the Thevenin equivalent across the 12 Ω resistor.</p>
+          <button type="button" class="solve-btn">Solve with Tutor</button>
+        </article>
+        <article class="q-card" data-course="em">
+          <div class="q-meta"><span class="difficulty medium">Medium</span><span>Gauss's law</span><span>Sample</span></div>
+          <p class="q-text">Find the electric field inside and outside a uniformly charged solid sphere of radius a.</p>
+          <button type="button" class="solve-btn">Solve with Tutor</button>
+        </article>
+        <article class="q-card" data-course="maths">
+          <div class="q-meta"><span class="difficulty hard">Hard</span><span>Laplace transforms</span><span>Sample</span></div>
+          <p class="q-text">Solve y'' + 4y' + 3y = u(t) with zero initial conditions.</p>
+          <button type="button" class="solve-btn">Solve with Tutor</button>
+        </article>
+      </div>
+    </main>
+
+    <main id="progressView" class="view">
+      <div class="stat-grid">
+        <div class="stat-card"><strong id="statModules">0</strong><span>Modules started</span></div>
+        <div class="stat-card"><strong id="statFormulas">0</strong><span>Formulas saved</span></div>
+        <div class="stat-card"><strong id="statPractice">0</strong><span>Practice Qs attempted</span></div>
+      </div>
+      <h2 class="section-title">Course completion</h2>
+      <div id="progressCourseList"></div>
+      <button type="button" id="savedFormulasBtn" class="primary-btn">∑ Saved Formulas</button>
+    </main>
+
+    <nav class="tab-bar" aria-label="Main">
+      <button type="button" class="tab active" aria-current="page" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a1 1 0 0 0 1 1h14"/></svg><span>Courses</span></button>
+      <button type="button" class="tab" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Tutor</span></button>
+      <button type="button" class="tab" data-tab="tests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 13l2 2 4-4"/></svg><span>Tests &amp; Past Qs</span></button>
+      <button type="button" class="tab" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span>Progress</span></button>
+    </nav>
+
+    <div id="formulaOverlay" class="drawer-overlay hidden">
+      <div class="drawer" role="dialog" aria-modal="true" aria-label="Session formula sheet">
+        <div class="drawer-header">
+          <h3>∑ Session Formula Sheet</h3>
+          <button id="closeDrawerBtn" class="icon-btn" aria-label="Close formula sheet">✕</button>
+        </div>
+        <div id="formulaList" class="drawer-body">
+          <p class="empty-state">Formulas from your current lesson will appear here automatically.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+  <script type="module">
+    const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+    const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    const started = new Set(load('superai-modules')), solved = new Set(load('superai-solved'));
+    const titles = { tests: 'Tests & Past Questions', progress: 'Your Progress', home: 'Engineering Tutor' };
+    const subtitle = $('#headerSubtitle');
+    let current = 'home', chatTitle = 'AI Tutor';
+
+    function show(tab, byApp) {
+      if (tab !== current && !byApp) {
+        if (current === 'chat') chatTitle = subtitle.textContent;
+        subtitle.textContent = tab === 'chat' ? chatTitle : titles[tab];
+      }
+      current = tab;
+      document.body.dataset.tab = tab;
+      $$('.view').forEach((v) => v.classList.toggle('active', v.id === tab + 'View'));
+      $$('.tab').forEach((b) => {
+        const on = b.dataset.tab === tab;
+        b.classList.toggle('active', on);
+        on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+      });
+      if (tab === 'progress') renderProgress();
+    }
+
+    // Keep tabs in step when app.js switches views itself
+    const watcher = new MutationObserver((changes) => changes.forEach(({ target, oldValue }) => {
+      const was = (oldValue || '').split(' ').includes('active');
+      if (!was && target.classList.contains('active')) {
+        const tab = target.id.replace('View', '');
+        if (tab !== current) show(tab, true); // app.js has already set the header
+      }
+    }));
+    $$('.view').forEach((v) => watcher.observe(v, { attributeFilter: ['class'], attributeOldValue: true }));
+    document.body.dataset.tab = current;
+    $$('.tab').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+
+    $('#backBtn').addEventListener('click', () => { chatTitle = subtitle.textContent; }, true);
+
+    function renderProgress() {
+      $('#statModules').textContent = started.size;
+      $('#statPractice').textContent = solved.size;
+      $('#statFormulas').textContent = $('#formulaCount').textContent;
+      $('#progressCourseList').replaceChildren(...$$('#courseList .course-card').map((c) => {
+        const names = [...c.querySelectorAll('.module-name')].map((n) => n.textContent.trim());
+        const done = names.filter((n) => started.has(n)).length;
+        const pct = names.length ? Math.round(done / names.length * 100) : 0;
+        const row = document.createElement('div');
+        row.className = 'progress-row';
+        const label = document.createElement('span');
+        label.textContent = `${c.querySelector('.course-title')?.textContent || 'Course'}: ${pct}%`;
+        const bar = document.createElement('progress');
+        bar.max = 100; bar.value = pct;
+        row.append(label, bar);
+        return row;
+      }));
+    }
+
+    $('#courseList').addEventListener('click', (e) => {
+      const name = e.target.closest('.module-item')?.querySelector('.module-name');
+      if (name) { started.add(name.textContent.trim()); save('superai-modules', [...started]); }
+    }, true);
+
+    $$('.filter-chip').forEach((chip) => chip.addEventListener('click', () => {
+      $$('.filter-chip').forEach((c) => c.classList.toggle('selected', c === chip));
+      const f = chip.dataset.filter;
+      $$('.q-card').forEach((q) => q.classList.toggle('hidden', f !== 'all' && q.dataset.course !== f));
+    }));
+
+    $('#questionBankList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.solve-btn');
+      if (!btn) return;
+      const q = btn.closest('.q-card').querySelector('.q-text').textContent;
+      solved.add(q); save('superai-solved', [...solved]);
+      show('chat');
+      $('#userInput').value = 'Coach me through this without giving the final answer: ' + q;
+      $('#userInput').focus();
+    });
+
+    let timer;
+    const mock = $('#mockTestBtn'), idle = mock.textContent;
+    const stop = (text) => { clearInterval(timer); timer = null; mock.textContent = text; };
+    mock.addEventListener('click', () => {
+      if (timer) return stop(idle);
+      const end = Date.now() + $$('.q-card:not(.hidden)').length * 10 * 60000;
+      const tick = () => {
+        const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+        if (!s) return stop('Time is up. Start again');
+        mock.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left. Tap to end`;
+      };
+      timer = setInterval(tick, 1000); tick();
+    });
+
+    $('#savedFormulasBtn').addEventListener('click', () => {
+      $('#formulaDrawerBtn').click();
+      $('#formulaOverlay').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
