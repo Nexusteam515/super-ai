@@ -72,3 +72,51 @@ export function watchAuth(callback) {
 
 // Re-export Firestore helpers in case app.js imports them from here
 export { doc, setDoc, getDoc, collection, getDocs, serverTimestamp };
+// --- Save & Load Student Formulas ---
+export async function saveFormulas(uid, formulas) {
+  if (!uid) return;
+  await setDoc(
+    doc(db, "users", uid, "data", "formulas"),
+    { items: formulas, updatedAt: serverTimestamp() },
+    { merge: true }
+  );
+}
+
+export async function loadFormulas(uid) {
+  if (!uid) return [];
+  const snap = await getDoc(doc(db, "users", uid, "data", "formulas"));
+  return snap.exists() ? snap.data().items || [] : [];
+}
+
+// --- Save & Load Auto-Generated Practice Questions ---
+export async function savePracticeQuestion(uid, q) {
+  if (!uid || !q?.question) return;
+  const id = btoa(unescape(encodeURIComponent(q.question.slice(0, 60)))).replace(/[^a-zA-Z0-9]/g, "");
+  await setDoc(
+    doc(db, "users", uid, "practice_questions", id),
+    { ...q, createdAt: serverTimestamp() },
+    { merge: true }
+  );
+}
+
+export async function loadPracticeQuestions(uid) {
+  if (!uid) return [];
+  const snap = await getDocs(collection(db, "users", uid, "practice_questions"));
+  return snap.docs.map((d) => d.data());
+}
+
+// --- Save & Load Module Progress ---
+export async function saveModuleProgress(uid, courseCode, moduleId, stage) {
+  if (!uid || !courseCode || !moduleId) return;
+  await setDoc(
+    doc(db, "users", uid, "progress", `${courseCode}_${moduleId}`),
+    { courseCode, moduleId, stage, updatedAt: serverTimestamp() },
+    { merge: true }
+  );
+}
+
+export async function loadAllProgress(uid) {
+  if (!uid) return [];
+  const snap = await getDocs(collection(db, "users", uid, "progress"));
+  return snap.docs.map((d) => d.data());
+}
