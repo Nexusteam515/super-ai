@@ -412,8 +412,9 @@ function updateProgressUI() {
 watchAuth(async (user) => {
   state.user = user;
   const authBtn = document.getElementById("googleLoginBtn");
-if (authBtn) authBtn.textContent = "Signed in";
+
   if (user) {
+    if (authBtn) authBtn.textContent = "Signed in";
     console.log("Signed in as:", user.displayName);
     const [savedFormulas, savedQuestions, savedProgress] = await Promise.all([
       loadFormulas(user.uid),
@@ -427,10 +428,9 @@ if (authBtn) authBtn.textContent = "Signed in";
 
     updateFormulaDrawer();
     renderQuestionBank();
-    const authBtn = document.getElementById("googleLoginBtn");
-if (authBtn) authBtn.textContent = "Sign in with Google";
     updateProgressUI();
   } else {
+    if (authBtn) authBtn.textContent = "Sign in with Google";
     renderQuestionBank();
     updateProgressUI();
   }
